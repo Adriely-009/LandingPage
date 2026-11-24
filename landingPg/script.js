@@ -4,7 +4,8 @@ import {
     signInWithPopup, 
     GoogleAuthProvider, 
     createUserWithEmailAndPassword, 
-    signInWithEmailAndPassword 
+    signInWithEmailAndPassword,
+    updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
@@ -24,9 +25,9 @@ const googleProvider = new GoogleAuthProvider();
 const formCadastro = document.getElementById('form-cadastro');
 const btnGoogle = document.getElementById('btn-google');
 
-function finalizarAutenticacao(user) {
+function finalizarAutenticacao(user, nomeFallback = null) {
     const dadosUsuario = {
-        nome: user.displayName || 'Usuário',
+        nome: user.displayName || nomeFallback || 'Usuário',
         email: user.email,
         foto: user.photoURL || 'imagens/avatar-padrao.png'
     };
@@ -50,24 +51,53 @@ if (btnGoogle) {
 if (formCadastro) {
     formCadastro.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = document.getElementById('email').value;
+        
+        const nome = document.getElementById('nome').value.trim();
+        const email = document.getElementById('email').value.trim();
         const senha = document.getElementById('senha').value;
 
         try {
-            try {
-                const resultadoLogin = await signInWithEmailAndPassword(auth, email, senha);
-                finalizarAutenticacao(resultadoLogin.user);
-            } catch (erroLogin) {
-                if (erroLogin.code === 'auth/user-not-found' || erroLogin.code === 'auth/invalid-credential' || erroLogin.code === 'auth/invalid-email') {
+
+            const resultadoLogin = await signInWithEmailAndPassword(auth, email, senha);
+            finalizarAutenticacao(resultadoLogin.user, nome);
+
+        } catch (erroLogin) {
+
+            if (erroLogin.code === 'auth/user-not-found' || erroLogin.code === 'auth/invalid-credential') {
+                try {
                     const resultadoCadastro = await createUserWithEmailAndPassword(auth, email, senha);
-                    finalizarAutenticacao(resultadoCadastro.user);
-                } else {
-                    throw erroLogin;
+                    
+                    if (nome) {
+                        await updateProfile(resultadoCadastro.user, { displayName: nome });
+                    }
+                    
+                    finalizarAutenticacao(resultadoCadastro.user, nome);
+
+                } catch (erroCadastro) {
+                    console.error("Erro no cadastro:", erroCadastro);
+                    
+                    if (erroCadastro.code === 'auth/email-already-in-use') {
+                        alert("Este e-mail já está cadastrado, mas a senha digitada está incorreta.");
+                    } else if (erroCadastro.code === 'auth/weak-password') {
+                        alert("A senha deve ter pelo menos 6 caracteres.");
+                    } else if (erroCadastro.code === 'auth/invalid-email') {
+                        alert("Por favor, digite um endereço de e-mail válido.");
+                    } else if (erroCadastro.code === 'auth/operation-not-allowed') {
+                        alert("O login por E-mail/Senha não está ativado no painel do Firebase.");
+                    } else {
+                        alert("Erro ao criar conta: " + erroCadastro.message);
+                    }
                 }
+            } else if (erroLogin.code === 'auth/wrong-password') {
+                alert("Senha incorreta. Tente novamente.");
+            } else if (erroLogin.code === 'auth/too-many-requests') {
+                alert("Muitas tentativas falhas. Aguarde alguns minutos e tente novamente.");
+            } else if (erroLogin.code === 'auth/operation-not-allowed') {
+                alert("O login por E-mail/Senha não está ativado no painel do Firebase.");
+            } else {
+                console.error("Erro inesperado no login:", erroLogin);
+                alert("Erro ao entrar: " + erroLogin.message);
             }
-        } catch (erro) {
-            console.error("Erro na autenticação:", erro);
-            alert("Erro ao processar os dados. Lembre-se que a senha deve ter pelo menos 6 dígitos.");
         }
     });
 }

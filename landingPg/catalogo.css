@@ -1,6 +1,3 @@
-/* =========================================
-   BARRA DE CATEGORIAS
-   ========================================= */
 .categories-bar {
     background-color: #e31c24;
     padding: 12px 15px;
@@ -52,9 +49,6 @@
     border-color: #ffcc00;
 }
 
-/* =========================================
-   VITRINE & CARDS DE PRODUTOS
-   ========================================= */
 .container-catalogo {
     max-width: 1200px;
     margin: 30px auto;
@@ -79,7 +73,7 @@
     background: #ffffff;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     border: 1px solid #f0f0f0;
     display: flex;
     flex-direction: column;
@@ -135,9 +129,6 @@
     margin-top: 5px;
 }
 
-/* =========================================
-   BARRA DE PESQUISA E FILTROS BONITINHOS OA LADO DAS CATEGORIAS Obs: nao mecher
-   ========================================= */
 .categories-wrapper {
     display: flex;
     flex-wrap: wrap;
@@ -175,6 +166,8 @@
 
 .search-box {
     flex: 1 1 150px;
+    display: flex;
+    justify-content: center;
     min-width: 140px;
 }
 
